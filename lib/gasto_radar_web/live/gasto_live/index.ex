@@ -261,8 +261,8 @@ defmodule GastoRadarWeb.GastoLive.Index do
               </span>
               <span class="inline-flex items-center gap-1.5 rounded-full border border-base-content/10 bg-base-200 px-2.5 py-0.5 text-[11px] font-medium text-base-content/80">
                 <span class="inline-grid *:[grid-area:1/1]">
-                  <span class="status status-success animate-ping"></span>
-                  <span class="status status-success"></span>
+                  <span class="status status-primary animate-ping"></span>
+                  <span class="status status-primary"></span>
                 </span>
                 En vivo
               </span>
