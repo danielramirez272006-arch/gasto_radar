@@ -2,7 +2,7 @@
 
 Sistema web de **control de gastos personales** construido 100 % con **Elixir y Phoenix LiveView**, como parte del ejercicio *"Sistema pequeño con IA en un stack desconocido, de cero a producción"*.
 
-> **URL pública en producción:** *(pendiente de despliegue)*
+> **URL pública en producción:** [https://gasto-radar.onrender.com](https://gasto-radar.onrender.com)
 
 ---
 
@@ -92,7 +92,12 @@ No se almacenan contraseñas ni llaves de producción en el repositorio. Para en
 
 ## Despliegue en producción
 
-El proyecto está preparado para desplegarse como contenedor Docker / Phoenix Release (por ejemplo en **Render** o **Fly.io** con PostgreSQL administrado). *(Se actualizará esta sección con los pasos finales y la URL pública al completar la fase de despliegue).*
+La aplicación está desplegada en **Render** (Web Service Free con Docker) conectada a una base de datos **PostgreSQL** administrada en **Neon** (Free tier):
+
+1. Se generó el release y contenedor con `mix phx.gen.release --docker`.
+2. El `Dockerfile` compila los assets (`mix assets.deploy`), genera el release en `MIX_ENV=prod` y al iniciar el contenedor ejecuta automáticamente `/app/bin/migrate && /app/bin/server`.
+3. En Render se configuraron las variables de entorno `DATABASE_URL`, `ECTO_SSL=true`, `SECRET_KEY_BASE` y `POOL_SIZE=5`.
+4. URL pública activa: **[https://gasto-radar.onrender.com](https://gasto-radar.onrender.com)** *(en plan gratuito el contenedor puede tardar unos segundos en despertar tras inactividad)*.
 
 ---
 
