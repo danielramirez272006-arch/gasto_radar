@@ -1,0 +1,25 @@
+﻿# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Elixir / Phoenix
+/backend/_build/
+/backend/deps/
+/backend/doc/
+/backend/*.ez
+/backend/erl_crash.dump
+/backend/.elixir_ls/
+/backend/priv/static/
+
+# Node / Vite / React
+/frontend/node_modules/
+/frontend/dist/
+/frontend/dist-ssr/
+/frontend/*.local
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
