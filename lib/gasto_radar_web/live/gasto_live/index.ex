@@ -4,6 +4,8 @@ defmodule GastoRadarWeb.GastoLive.Index do
   alias GastoRadar.Gastos
   alias GastoRadar.Gastos.Gasto
 
+  @donut_circumference 251.33
+
   @impl true
   def mount(_params, _session, socket) do
     current_month = Calendar.strftime(Date.utc_today(), "%Y-%m")
@@ -13,6 +15,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
       |> assign(:mes, current_month)
       |> assign(:categoria_filtro, "")
       |> assign(:editing_gasto, nil)
+      |> assign(:last_created_id, nil)
       |> assign(:form, to_form(Gastos.change_gasto(%Gasto{fecha: Date.utc_today()})))
       |> load_data()
 
@@ -25,6 +28,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
       socket
       |> assign(:mes, mes)
       |> assign(:categoria_filtro, categoria)
+      |> assign(:last_created_id, nil)
       |> load_data()
 
     {:noreply, socket}
@@ -42,10 +46,11 @@ defmodule GastoRadarWeb.GastoLive.Index do
     case socket.assigns.editing_gasto do
       nil ->
         case Gastos.create_gasto(gasto_params) do
-          {:ok, _gasto} ->
+          {:ok, gasto} ->
             {:noreply,
              socket
              |> put_flash(:info, "Gasto registrado correctamente.")
+             |> assign(:last_created_id, gasto.id)
              |> reset_form()
              |> load_data()}
 
@@ -55,10 +60,11 @@ defmodule GastoRadarWeb.GastoLive.Index do
 
       gasto ->
         case Gastos.update_gasto(gasto, gasto_params) do
-          {:ok, _gasto} ->
+          {:ok, updated} ->
             {:noreply,
              socket
              |> put_flash(:info, "Gasto actualizado correctamente.")
+             |> assign(:last_created_id, updated.id)
              |> reset_form()
              |> load_data()}
 
@@ -76,6 +82,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
     {:noreply,
      socket
      |> assign(:editing_gasto, gasto)
+     |> assign(:last_created_id, nil)
      |> assign(:form, to_form(changeset))}
   end
 
@@ -99,6 +106,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
     {:noreply,
      socket
      |> put_flash(:info, "Gasto eliminado.")
+     |> assign(:last_created_id, nil)
      |> load_data()}
   end
 
@@ -112,12 +120,34 @@ defmodule GastoRadarWeb.GastoLive.Index do
     socket
     |> assign(:gastos, gastos)
     |> assign(:resumen, resumen)
+    |> assign(:donut_segments, build_donut_segments(resumen.por_categoria))
   end
 
   defp reset_form(socket) do
     socket
     |> assign(:editing_gasto, nil)
     |> assign(:form, to_form(Gastos.change_gasto(%Gasto{fecha: Date.utc_today()})))
+  end
+
+  defp build_donut_segments(por_categoria) do
+    {segments, _acc} =
+      Enum.map_reduce(por_categoria, 0.0, fn item, prev_pct ->
+        pct = item.porcentaje / 100.0
+        dash = Float.round(pct * @donut_circumference, 2)
+        offset = Float.round(-prev_pct * @donut_circumference, 2)
+
+        segment = %{
+          categoria: item.categoria,
+          porcentaje: item.porcentaje,
+          dash: dash,
+          offset: offset,
+          color: categoria_stroke_color(item.categoria)
+        }
+
+        {segment, prev_pct + pct}
+      end)
+
+    segments
   end
 
   defp format_money(decimal) do
@@ -129,6 +159,22 @@ defmodule GastoRadarWeb.GastoLive.Index do
   defp promedio_gasto(%{total: total, count: count}) do
     Decimal.div(total, Decimal.new(count))
   end
+
+  defp categoria_icon("Alimentación"), do: "hero-shopping-bag"
+  defp categoria_icon("Transporte"), do: "hero-truck"
+  defp categoria_icon("Vivienda"), do: "hero-home"
+  defp categoria_icon("Servicios"), do: "hero-bolt"
+  defp categoria_icon("Salud"), do: "hero-heart"
+  defp categoria_icon("Entretenimiento"), do: "hero-film"
+  defp categoria_icon(_), do: "hero-tag"
+
+  defp categoria_stroke_color("Alimentación"), do: "#10b981"
+  defp categoria_stroke_color("Transporte"), do: "#0ea5e9"
+  defp categoria_stroke_color("Vivienda"), do: "#8b5cf6"
+  defp categoria_stroke_color("Servicios"), do: "#f59e0b"
+  defp categoria_stroke_color("Salud"), do: "#f43f5e"
+  defp categoria_stroke_color("Entretenimiento"), do: "#d946ef"
+  defp categoria_stroke_color(_), do: "#64748b"
 
   defp categoria_badge_class("Alimentación"),
     do: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/20"
@@ -178,7 +224,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
           <form
             id="filter-form"
             phx-change="filter"
-            class="flex flex-wrap items-center gap-3 rounded-2xl border border-base-300/80 bg-base-200/60 p-3 shadow-xs"
+            class="flex flex-wrap items-center gap-3 rounded-2xl border border-base-300/80 bg-base-200/60 p-3 shadow-xs backdrop-blur-sm"
           >
             <div>
               <label class="block text-[11px] font-semibold uppercase tracking-wider opacity-60 mb-1">
@@ -207,24 +253,31 @@ defmodule GastoRadarWeb.GastoLive.Index do
 
         <%!-- Row 1: Bento KPI Grid --%>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-2xl border border-base-300/80 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-fade-up">
+          <%!-- Hero Card con gradiente + glassmorphism + pulso en vivo --%>
+          <div class="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-base-100 to-secondary/10 p-5 shadow-md backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-xl motion-safe:animate-fade-up">
+            <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/20 blur-2xl">
+            </div>
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-wider opacity-60">
+              <span class="text-xs font-semibold uppercase tracking-wider opacity-70">
                 Total del mes
               </span>
-              <span class="rounded-xl bg-primary/12 p-2 text-primary">
-                <.icon name="hero-banknotes" class="h-5 w-5" />
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-base-content/10 bg-base-100/75 px-2.5 py-0.5 text-[11px] font-medium">
+                <span class="inline-grid *:[grid-area:1/1]">
+                  <span class="status status-success animate-ping"></span>
+                  <span class="status status-success"></span>
+                </span>
+                En vivo
               </span>
             </div>
-            <p class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-primary">
+            <p class="mt-3 text-3xl font-bold tracking-tight tabular-nums text-primary">
               {format_money(@resumen.total)}
             </p>
-            <p class="mt-1 text-xs opacity-60 tabular-nums">Periodo {@mes}</p>
+            <p class="mt-1 text-xs opacity-65 tabular-nums">Periodo {@mes}</p>
           </div>
 
           <div
             class="rounded-2xl border border-base-300/80 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-fade-up"
-            style="animation-delay: 50ms;"
+            style="animation-delay: 60ms;"
           >
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold uppercase tracking-wider opacity-60">
@@ -234,7 +287,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
                 <.icon name="hero-receipt-percent" class="h-5 w-5" />
               </span>
             </div>
-            <p class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight tabular-nums">
+            <p class="mt-3 text-3xl font-bold tracking-tight tabular-nums">
               {@resumen.count}
             </p>
             <p class="mt-1 text-xs opacity-60">Gastos registrados</p>
@@ -242,7 +295,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
 
           <div
             class="rounded-2xl border border-base-300/80 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-fade-up"
-            style="animation-delay: 100ms;"
+            style="animation-delay: 120ms;"
           >
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold uppercase tracking-wider opacity-60">
@@ -252,7 +305,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
                 <.icon name="hero-calculator" class="h-5 w-5" />
               </span>
             </div>
-            <p class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight tabular-nums">
+            <p class="mt-3 text-3xl font-bold tracking-tight tabular-nums">
               {format_money(promedio_gasto(@resumen))}
             </p>
             <p class="mt-1 text-xs opacity-60">Por cada registro</p>
@@ -260,7 +313,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
 
           <div
             class="rounded-2xl border border-base-300/80 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-fade-up"
-            style="animation-delay: 150ms;"
+            style="animation-delay: 180ms;"
           >
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold uppercase tracking-wider opacity-60">
@@ -285,9 +338,9 @@ defmodule GastoRadarWeb.GastoLive.Index do
           </div>
         </div>
 
-        <%!-- Row 2: Grid asimétrico (Formulario Quick-Add + Desglose por categoría) --%>
+        <%!-- Row 2: Grid asimétrico (Formulario Quick-Add + Gráfica Donut SVG & Desglose) --%>
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <%!-- Formulario Crear / Editar --%>
+          <%!-- Formulario Crear / Editar con píldoras de categoría --%>
           <div class="lg:col-span-5 rounded-2xl border border-base-300/80 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
@@ -343,21 +396,35 @@ defmodule GastoRadarWeb.GastoLive.Index do
                 label="Fecha"
               />
 
-              <div class="sm:col-span-2">
-                <.input
-                  field={@form[:categoria]}
-                  type="select"
-                  label="Categoría"
-                  prompt="Selecciona una categoría"
-                  options={Gastos.categorias()}
-                />
+              <div class="sm:col-span-2 space-y-1.5">
+                <span class="block text-sm font-medium">Categoría</span>
+                <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Categoría">
+                  <%= for cat <- Gastos.categorias() do %>
+                    <label class="cursor-pointer select-none">
+                      <input
+                        type="radio"
+                        name={@form[:categoria].name}
+                        value={cat}
+                        checked={@form[:categoria].value == cat}
+                        class="peer sr-only"
+                      />
+                      <span class="inline-flex items-center gap-1.5 rounded-full border border-base-content/15 bg-base-100 px-3 py-1.5 text-xs font-medium text-base-content/80 transition-all duration-150 hover:border-primary/40 hover:bg-primary/5 active:scale-95 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-content peer-checked:shadow-sm">
+                        <.icon name={categoria_icon(cat)} class="h-3.5 w-3.5" />
+                        {cat}
+                      </span>
+                    </label>
+                  <% end %>
+                </div>
+                <%= for msg <- Enum.map(@form[:categoria].errors, &translate_error/1) do %>
+                  <p class="text-xs text-error mt-1">{msg}</p>
+                <% end %>
               </div>
 
               <div class="sm:col-span-2 pt-2">
                 <button
                   type="submit"
                   phx-disable-with="Guardando..."
-                  class="btn btn-primary w-full rounded-xl transition-transform duration-150 active:scale-[0.98]"
+                  class="btn btn-primary w-full rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98]"
                 >
                   <.icon
                     name={if @editing_gasto, do: "hero-check", else: "hero-plus"}
@@ -369,7 +436,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
             </.form>
           </div>
 
-          <%!-- Desglose por categoría animado --%>
+          <%!-- Gráfica Donut SVG animada + Desglose por categoría --%>
           <div class="lg:col-span-7 rounded-2xl border border-base-300/80 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
             <div class="flex items-center justify-between mb-5">
               <div>
@@ -382,48 +449,93 @@ defmodule GastoRadarWeb.GastoLive.Index do
             </div>
 
             <%= if @resumen.por_categoria == [] do %>
-              <div class="flex flex-col items-center justify-center py-12 text-center opacity-60">
-                <.icon name="hero-chart-pie" class="h-10 w-10 mb-2 opacity-50" />
-                <p class="text-sm font-medium">Sin gastos en {@mes}</p>
-                <p class="text-xs mt-1">
-                  Registra un gasto para ver el desglose animado por categoría.
+              <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-base-content/20 bg-base-200/40 p-10 text-center">
+                <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <.icon name="hero-chart-pie" class="h-6 w-6" />
+                </div>
+                <p class="text-sm font-semibold">Sin gastos en {@mes}</p>
+                <p class="text-xs opacity-65 mt-1 max-w-xs">
+                  Agrega tu primer gasto para visualizar la gráfica donut y el desglose animado por categoría.
                 </p>
               </div>
             <% else %>
-              <div class="space-y-4">
-                <%= for item <- @resumen.por_categoria do %>
-                  <div class="group">
-                    <div class="flex items-center justify-between text-sm mb-1.5">
-                      <div class="flex items-center gap-2">
-                        <span class={[
-                          "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
-                          categoria_badge_class(item.categoria)
-                        ]}>
-                          {item.categoria}
-                        </span>
-                        <span class="text-xs opacity-60 tabular-nums">
-                          {item.count} {if item.count == 1, do: "registro", else: "registros"}
-                        </span>
-                      </div>
-                      <span class="font-semibold tabular-nums">
-                        {format_money(item.total)}
-                        <span class="ml-1 text-xs font-normal opacity-60">
-                          ({item.porcentaje}%)
-                        </span>
+              <div class="grid grid-cols-1 gap-6 sm:grid-cols-12 sm:items-center">
+                <%!-- Donut SVG puro animado --%>
+                <div class="sm:col-span-5 flex items-center justify-center">
+                  <div class="relative flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" class="h-44 w-44 -rotate-90 drop-shadow-sm">
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="11"
+                        class="text-base-content/10"
+                      />
+                      <%= for {seg, idx} <- Enum.with_index(@donut_segments) do %>
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="40"
+                          fill="none"
+                          stroke={seg.color}
+                          stroke-width="11"
+                          stroke-linecap="round"
+                          stroke-dasharray={"#{seg.dash} 251.33"}
+                          style={"--circumference: 251.33; --target-offset: #{seg.offset}; animation-delay: #{idx * 80}ms;"}
+                          class="motion-safe:animate-donut-draw transition-all duration-200 hover:stroke-[13]"
+                        />
+                      <% end %>
+                    </svg>
+                    <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                      <span class="text-[10px] font-semibold uppercase tracking-wider opacity-60">
+                        Total
+                      </span>
+                      <span class="text-sm font-bold tabular-nums">
+                        {format_money(@resumen.total)}
                       </span>
                     </div>
-                    <div class="h-2.5 w-full overflow-hidden rounded-full bg-base-200">
-                      <div
-                        class={[
-                          "h-full rounded-full transition-all duration-700 ease-out",
-                          categoria_bar_class(item.categoria)
-                        ]}
-                        style={"width: #{item.porcentaje}%"}
-                      >
+                  </div>
+                </div>
+
+                <%!-- Barras animadas por categoría --%>
+                <div class="sm:col-span-7 space-y-3.5">
+                  <%= for item <- @resumen.por_categoria do %>
+                    <div class="group">
+                      <div class="flex items-center justify-between text-sm mb-1.5">
+                        <div class="flex items-center gap-2">
+                          <span class={[
+                            "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-transform duration-150 group-hover:scale-105",
+                            categoria_badge_class(item.categoria)
+                          ]}>
+                            <.icon name={categoria_icon(item.categoria)} class="h-3 w-3" />
+                            {item.categoria}
+                          </span>
+                          <span class="text-xs opacity-60 tabular-nums">
+                            ({item.count})
+                          </span>
+                        </div>
+                        <span class="font-semibold tabular-nums text-xs sm:text-sm">
+                          {format_money(item.total)}
+                          <span class="ml-1 font-normal opacity-60">
+                            ({item.porcentaje}%)
+                          </span>
+                        </span>
+                      </div>
+                      <div class="h-2 w-full overflow-hidden rounded-full bg-base-200">
+                        <div
+                          class={[
+                            "h-full rounded-full transition-all duration-700 ease-out",
+                            categoria_bar_class(item.categoria)
+                          ]}
+                          style={"width: #{item.porcentaje}%"}
+                        >
+                        </div>
                       </div>
                     </div>
-                  </div>
-                <% end %>
+                  <% end %>
+                </div>
               </div>
             <% end %>
           </div>
@@ -436,9 +548,10 @@ defmodule GastoRadarWeb.GastoLive.Index do
               <h2 class="text-lg font-semibold">Listado de gastos</h2>
               <%= if @categoria_filtro != "" do %>
                 <span class={[
-                  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
                   categoria_badge_class(@categoria_filtro)
                 ]}>
+                  <.icon name={categoria_icon(@categoria_filtro)} class="h-3 w-3" />
                   {@categoria_filtro}
                 </span>
               <% end %>
@@ -449,9 +562,14 @@ defmodule GastoRadarWeb.GastoLive.Index do
           </div>
 
           <%= if @gastos == [] do %>
-            <div class="flex flex-col items-center justify-center py-10 text-center opacity-60">
-              <.icon name="hero-inbox" class="h-10 w-10 mb-2 opacity-50" />
-              <p class="text-sm font-medium">No hay gastos registrados para este filtro.</p>
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-base-content/20 bg-base-200/40 p-10 text-center">
+              <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-base-300/60 text-base-content/60">
+                <.icon name="hero-inbox" class="h-6 w-6" />
+              </div>
+              <p class="text-sm font-semibold">No hay gastos registrados para este filtro</p>
+              <p class="text-xs opacity-65 mt-1">
+                Prueba seleccionando otro mes o registra un nuevo gasto arriba.
+              </p>
             </div>
           <% else %>
             <div class="overflow-x-auto">
@@ -469,7 +587,13 @@ defmodule GastoRadarWeb.GastoLive.Index do
                   <%= for gasto <- @gastos do %>
                     <tr
                       id={"gasto-#{gasto.id}"}
-                      class="group transition-colors duration-150 hover:bg-base-200/60 motion-safe:animate-fade-up"
+                      class={[
+                        "group transition-colors duration-150 hover:bg-base-200/60",
+                        if(@last_created_id == gasto.id,
+                          do: "motion-safe:animate-row-highlight",
+                          else: "motion-safe:animate-fade-up"
+                        )
+                      ]}
                     >
                       <td class="whitespace-nowrap text-sm opacity-75 tabular-nums">
                         {Date.to_string(gasto.fecha)}
@@ -477,9 +601,10 @@ defmodule GastoRadarWeb.GastoLive.Index do
                       <td class="font-medium">{gasto.descripcion}</td>
                       <td>
                         <span class={[
-                          "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                          "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
                           categoria_badge_class(gasto.categoria)
                         ]}>
+                          <.icon name={categoria_icon(gasto.categoria)} class="h-3 w-3" />
                           {gasto.categoria}
                         </span>
                       </td>
