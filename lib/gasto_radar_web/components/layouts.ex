@@ -35,26 +35,32 @@ defmodule GastoRadarWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <div class="min-h-screen bg-base-200 text-base-content">
-      <header class="navbar sticky top-0 z-30 border-b border-base-content/10 bg-base-100/85 backdrop-blur-md px-4 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-base-200 text-base-content pb-24 antialiased">
+      <header class="navbar sticky top-0 z-30 border-b border-base-content/[0.07] bg-base-200/80 backdrop-blur-xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto flex w-full max-w-6xl items-center justify-between">
-          <a href="/" class="flex w-fit items-center gap-2.5 font-bold text-lg tracking-tight group">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/12 text-primary border border-primary/20 transition-transform duration-200 group-hover:scale-105">
-              <.icon name="hero-chart-bar-square" class="h-5 w-5" />
+          <a
+            href="/"
+            class="flex w-fit items-center gap-2.5 text-sm font-semibold tracking-tight group"
+          >
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-base-100 text-primary border border-base-content/10 transition-transform duration-200 group-hover:scale-105">
+              <.icon name="hero-chart-bar-square" class="h-4 w-4" />
             </span>
             <span>GastoRadar</span>
-            <span class="badge badge-neutral badge-sm font-normal hidden sm:inline-flex">
-              Elixir + Phoenix
+            <span class="text-xs font-normal text-base-content/45 hidden sm:inline">
+              · Finanzas personales
             </span>
           </a>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-3">
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-base-content/50">
+              <span class="h-1.5 w-1.5 rounded-full bg-primary"></span> Elixir + Phoenix
+            </span>
             <.theme_toggle />
           </div>
         </div>
       </header>
 
-      <main class="px-4 py-8 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-6xl space-y-6">
+      <main class="px-4 py-7 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-6xl space-y-5">
           {render_slot(@inner_block)}
         </div>
       </main>

@@ -209,7 +209,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div class="space-y-6">
+      <div id="top" class="space-y-5">
         <%!-- Encabezado y filtros --%>
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between motion-safe:animate-fade-up">
           <div>
@@ -555,10 +555,13 @@ defmodule GastoRadarWeb.GastoLive.Index do
         </div>
 
         <%!-- Row 3: Tabla de gastos --%>
-        <div class="rounded-2xl border border-base-content/10 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
+        <div
+          id="listado-gastos"
+          class="rounded-xl border border-base-content/[0.08] bg-base-100 p-5 shadow-xs motion-safe:animate-fade-up"
+        >
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div class="flex items-center gap-2">
-              <h2 class="text-lg font-semibold">Listado de gastos</h2>
+              <h2 class="text-sm font-semibold tracking-tight">Listado de gastos</h2>
               <%= if @categoria_filtro != "" do %>
                 <span class={[
                   "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
@@ -569,26 +572,26 @@ defmodule GastoRadarWeb.GastoLive.Index do
                 </span>
               <% end %>
             </div>
-            <span class="text-xs opacity-60 tabular-nums">
+            <span class="text-xs text-base-content/50 tabular-nums">
               Mostrando {length(@gastos)} {if length(@gastos) == 1, do: "gasto", else: "gastos"}
             </span>
           </div>
 
           <%= if @gastos == [] do %>
-            <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-base-content/20 bg-base-200/40 p-10 text-center">
-              <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-base-300/60 text-base-content/60">
-                <.icon name="hero-inbox" class="h-6 w-6" />
+            <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-base-content/15 bg-base-200/40 p-10 text-center">
+              <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-base-300/60 text-base-content/60">
+                <.icon name="hero-inbox" class="h-5 w-5" />
               </div>
-              <p class="text-sm font-semibold">No hay gastos registrados para este filtro</p>
-              <p class="text-xs opacity-65 mt-1">
+              <p class="text-sm font-medium">No hay gastos registrados para este filtro</p>
+              <p class="text-xs text-base-content/55 mt-1">
                 Prueba seleccionando otro mes o registra un nuevo gasto arriba.
               </p>
             </div>
           <% else %>
             <div class="overflow-x-auto">
               <table class="table w-full">
-                <thead class="bg-base-300/40">
-                  <tr class="text-xs uppercase tracking-wider text-base-content/60 border-b border-base-content/10">
+                <thead>
+                  <tr class="text-[11px] font-medium uppercase tracking-wider text-base-content/45 border-b border-base-content/[0.07]">
                     <th>Fecha</th>
                     <th>Descripción</th>
                     <th>Categoría</th>
@@ -596,7 +599,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
                     <th class="text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-base-content/8">
+                <tbody class="divide-y divide-base-content/[0.05]">
                   <%= for gasto <- @gastos do %>
                     <tr
                       id={"gasto-#{gasto.id}"}
@@ -608,23 +611,23 @@ defmodule GastoRadarWeb.GastoLive.Index do
                         )
                       ]}
                     >
-                      <td class="whitespace-nowrap text-sm opacity-75 tabular-nums">
+                      <td class="whitespace-nowrap text-xs text-base-content/60 tabular-nums">
                         {Date.to_string(gasto.fecha)}
                       </td>
-                      <td class="font-medium">{gasto.descripcion}</td>
+                      <td class="text-sm font-medium">{gasto.descripcion}</td>
                       <td>
                         <span class={[
-                          "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                          "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium",
                           categoria_badge_class(gasto.categoria)
                         ]}>
                           <.icon name={categoria_icon(gasto.categoria)} class="h-3 w-3" />
                           {gasto.categoria}
                         </span>
                       </td>
-                      <td class="text-right font-semibold whitespace-nowrap tabular-nums">
+                      <td class="text-right text-sm font-semibold whitespace-nowrap tabular-nums">
                         {format_money(gasto.monto)}
                       </td>
-                      <td class="text-right whitespace-nowrap space-x-1 sm:opacity-70 sm:group-hover:opacity-100 transition-opacity duration-150">
+                      <td class="text-right whitespace-nowrap space-x-1 sm:opacity-65 sm:group-hover:opacity-100 transition-opacity duration-150">
                         <button
                           type="button"
                           phx-click="edit"
@@ -650,6 +653,34 @@ defmodule GastoRadarWeb.GastoLive.Index do
             </div>
           <% end %>
         </div>
+
+        <%!-- Floating Bottom Dock estilo Fey Web --%>
+        <nav
+          aria-label="Navegación rápida"
+          class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full border border-base-content/10 bg-base-300/85 px-2.5 py-1.5 shadow-2xl backdrop-blur-xl"
+        >
+          <a
+            href="#top"
+            class="btn btn-ghost btn-xs rounded-full gap-1.5 text-base-content/75 hover:text-base-content"
+          >
+            <.icon name="hero-squares-2x2" class="h-3.5 w-3.5" />
+            <span class="hidden sm:inline">Resumen</span>
+          </a>
+          <a
+            href="#gasto-form"
+            class="btn btn-ghost btn-xs rounded-full gap-1.5 text-base-content/75 hover:text-base-content"
+          >
+            <.icon name="hero-plus-circle" class="h-3.5 w-3.5" />
+            <span class="hidden sm:inline">Nuevo</span>
+          </a>
+          <a
+            href="#listado-gastos"
+            class="btn btn-ghost btn-xs rounded-full gap-1.5 text-base-content/75 hover:text-base-content"
+          >
+            <.icon name="hero-list-bullet" class="h-3.5 w-3.5" />
+            <span class="hidden sm:inline">Gastos</span>
+          </a>
+        </nav>
       </div>
     </Layouts.app>
     """
