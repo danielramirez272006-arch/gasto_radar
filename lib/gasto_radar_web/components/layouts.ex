@@ -35,20 +35,25 @@ defmodule GastoRadarWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8 border-b border-base-300">
-      <div class="flex-1">
-        <a href="/" class="flex w-fit items-center gap-2 font-bold text-lg">
+    <header class="navbar sticky top-0 z-30 border-b border-base-300/80 bg-base-100/85 backdrop-blur-md px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto flex w-full max-w-6xl items-center justify-between">
+        <a href="/" class="flex w-fit items-center gap-2.5 font-bold text-lg tracking-tight group">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary transition-transform duration-200 group-hover:scale-105">
+            <.icon name="hero-chart-bar-square" class="h-5 w-5" />
+          </span>
           <span>GastoRadar</span>
-          <span class="badge badge-primary badge-sm">Elixir + Phoenix</span>
+          <span class="badge badge-primary badge-soft badge-sm hidden sm:inline-flex">
+            Elixir + Phoenix
+          </span>
         </a>
-      </div>
-      <div class="flex-none">
-        <.theme_toggle />
+        <div class="flex items-center gap-2">
+          <.theme_toggle />
+        </div>
       </div>
     </header>
 
     <main class="px-4 py-8 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-4xl space-y-4">
+      <div class="mx-auto max-w-6xl space-y-6">
         {render_slot(@inner_block)}
       </div>
     </main>
