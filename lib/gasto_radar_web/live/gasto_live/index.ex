@@ -224,7 +224,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
           <form
             id="filter-form"
             phx-change="filter"
-            class="flex flex-wrap items-center gap-3 rounded-2xl border border-base-300/80 bg-base-200/60 p-3 shadow-xs backdrop-blur-sm"
+            class="flex flex-wrap items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3 shadow-xs"
           >
             <div>
               <label class="block text-[11px] font-semibold uppercase tracking-wider opacity-60 mb-1">
@@ -253,15 +253,13 @@ defmodule GastoRadarWeb.GastoLive.Index do
 
         <%!-- Row 1: Bento KPI Grid --%>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <%!-- Hero Card con gradiente + glassmorphism + pulso en vivo --%>
-          <div class="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-base-100 to-secondary/10 p-5 shadow-md backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-xl motion-safe:animate-fade-up">
-            <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/20 blur-2xl">
-            </div>
+          <%!-- Hero Card sobria estilo fintech (sin brillos/gradientes artificiales) --%>
+          <div class="rounded-2xl border border-primary/30 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-sm motion-safe:animate-fade-up">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-wider opacity-70">
+              <span class="text-xs font-medium uppercase tracking-wider text-base-content/60">
                 Total del mes
               </span>
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-base-content/10 bg-base-100/75 px-2.5 py-0.5 text-[11px] font-medium">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-base-content/10 bg-base-200 px-2.5 py-0.5 text-[11px] font-medium text-base-content/80">
                 <span class="inline-grid *:[grid-area:1/1]">
                   <span class="status status-success animate-ping"></span>
                   <span class="status status-success"></span>
@@ -272,55 +270,55 @@ defmodule GastoRadarWeb.GastoLive.Index do
             <p class="mt-3 text-3xl font-bold tracking-tight tabular-nums text-primary">
               {format_money(@resumen.total)}
             </p>
-            <p class="mt-1 text-xs opacity-65 tabular-nums">Periodo {@mes}</p>
+            <p class="mt-1 text-xs text-base-content/50 tabular-nums">Periodo {@mes}</p>
           </div>
 
           <div
-            class="rounded-2xl border border-base-300/80 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-fade-up"
+            class="rounded-2xl border border-base-content/10 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-base-content/20 hover:shadow-sm motion-safe:animate-fade-up"
             style="animation-delay: 60ms;"
           >
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-wider opacity-60">
+              <span class="text-xs font-medium uppercase tracking-wider text-base-content/60">
                 Movimientos
               </span>
-              <span class="rounded-xl bg-sky-500/12 p-2 text-sky-600 dark:text-sky-400">
-                <.icon name="hero-receipt-percent" class="h-5 w-5" />
+              <span class="rounded-xl bg-base-200 p-2 text-base-content/70 border border-base-content/8">
+                <.icon name="hero-receipt-percent" class="h-4 w-4" />
               </span>
             </div>
             <p class="mt-3 text-3xl font-bold tracking-tight tabular-nums">
               {@resumen.count}
             </p>
-            <p class="mt-1 text-xs opacity-60">Gastos registrados</p>
+            <p class="mt-1 text-xs text-base-content/50">Gastos registrados</p>
           </div>
 
           <div
-            class="rounded-2xl border border-base-300/80 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-fade-up"
+            class="rounded-2xl border border-base-content/10 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-base-content/20 hover:shadow-sm motion-safe:animate-fade-up"
             style="animation-delay: 120ms;"
           >
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-wider opacity-60">
+              <span class="text-xs font-medium uppercase tracking-wider text-base-content/60">
                 Promedio
               </span>
-              <span class="rounded-xl bg-emerald-500/12 p-2 text-emerald-600 dark:text-emerald-400">
-                <.icon name="hero-calculator" class="h-5 w-5" />
+              <span class="rounded-xl bg-base-200 p-2 text-base-content/70 border border-base-content/8">
+                <.icon name="hero-calculator" class="h-4 w-4" />
               </span>
             </div>
             <p class="mt-3 text-3xl font-bold tracking-tight tabular-nums">
               {format_money(promedio_gasto(@resumen))}
             </p>
-            <p class="mt-1 text-xs opacity-60">Por cada registro</p>
+            <p class="mt-1 text-xs text-base-content/50">Por cada registro</p>
           </div>
 
           <div
-            class="rounded-2xl border border-base-300/80 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-fade-up"
+            class="rounded-2xl border border-base-content/10 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-base-content/20 hover:shadow-sm motion-safe:animate-fade-up"
             style="animation-delay: 180ms;"
           >
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-wider opacity-60">
+              <span class="text-xs font-medium uppercase tracking-wider text-base-content/60">
                 Mayor categoría
               </span>
-              <span class="rounded-xl bg-amber-500/12 p-2 text-amber-600 dark:text-amber-400">
-                <.icon name="hero-trophy" class="h-5 w-5" />
+              <span class="rounded-xl bg-base-200 p-2 text-base-content/70 border border-base-content/8">
+                <.icon name="hero-trophy" class="h-4 w-4" />
               </span>
             </div>
             <p class="mt-3 text-lg font-bold tracking-tight truncate">
@@ -329,7 +327,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
                 top -> top.categoria
               end}
             </p>
-            <p class="mt-1 text-xs opacity-60 tabular-nums">
+            <p class="mt-1 text-xs text-base-content/50 tabular-nums">
               {case List.first(@resumen.por_categoria) do
                 nil -> "Sin gastos en el mes"
                 top -> "#{format_money(top.total)} (#{top.porcentaje}%)"
@@ -341,7 +339,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
         <%!-- Row 2: Grid asimétrico (Formulario Quick-Add + Gráfica Donut SVG & Desglose) --%>
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <%!-- Formulario Crear / Editar con píldoras de categoría --%>
-          <div class="lg:col-span-5 rounded-2xl border border-base-300/80 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
+          <div class="lg:col-span-5 rounded-2xl border border-base-content/10 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/12 text-primary">
@@ -437,7 +435,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
           </div>
 
           <%!-- Gráfica Donut SVG animada + Desglose por categoría --%>
-          <div class="lg:col-span-7 rounded-2xl border border-base-300/80 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
+          <div class="lg:col-span-7 rounded-2xl border border-base-content/10 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
             <div class="flex items-center justify-between mb-5">
               <div>
                 <h2 class="text-lg font-semibold">Desglose por categoría</h2>
@@ -542,7 +540,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
         </div>
 
         <%!-- Row 3: Tabla de gastos --%>
-        <div class="rounded-2xl border border-base-300/80 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
+        <div class="rounded-2xl border border-base-content/10 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div class="flex items-center gap-2">
               <h2 class="text-lg font-semibold">Listado de gastos</h2>
@@ -574,8 +572,8 @@ defmodule GastoRadarWeb.GastoLive.Index do
           <% else %>
             <div class="overflow-x-auto">
               <table class="table w-full">
-                <thead>
-                  <tr class="text-xs uppercase tracking-wider opacity-60">
+                <thead class="bg-base-300/40">
+                  <tr class="text-xs uppercase tracking-wider text-base-content/60 border-b border-base-content/10">
                     <th>Fecha</th>
                     <th>Descripción</th>
                     <th>Categoría</th>
@@ -583,12 +581,12 @@ defmodule GastoRadarWeb.GastoLive.Index do
                     <th class="text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody class="divide-y divide-base-content/8">
                   <%= for gasto <- @gastos do %>
                     <tr
                       id={"gasto-#{gasto.id}"}
                       class={[
-                        "group transition-colors duration-150 hover:bg-base-200/60",
+                        "group transition-colors duration-150 hover:bg-base-content/[0.03]",
                         if(@last_created_id == gasto.id,
                           do: "motion-safe:animate-row-highlight",
                           else: "motion-safe:animate-fade-up"

@@ -35,28 +35,30 @@ defmodule GastoRadarWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <header class="navbar sticky top-0 z-30 border-b border-base-300/80 bg-base-100/85 backdrop-blur-md px-4 sm:px-6 lg:px-8">
-      <div class="mx-auto flex w-full max-w-6xl items-center justify-between">
-        <a href="/" class="flex w-fit items-center gap-2.5 font-bold text-lg tracking-tight group">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary transition-transform duration-200 group-hover:scale-105">
-            <.icon name="hero-chart-bar-square" class="h-5 w-5" />
-          </span>
-          <span>GastoRadar</span>
-          <span class="badge badge-primary badge-soft badge-sm hidden sm:inline-flex">
-            Elixir + Phoenix
-          </span>
-        </a>
-        <div class="flex items-center gap-2">
-          <.theme_toggle />
+    <div class="min-h-screen bg-base-200 text-base-content">
+      <header class="navbar sticky top-0 z-30 border-b border-base-content/10 bg-base-100/85 backdrop-blur-md px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto flex w-full max-w-6xl items-center justify-between">
+          <a href="/" class="flex w-fit items-center gap-2.5 font-bold text-lg tracking-tight group">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/12 text-primary border border-primary/20 transition-transform duration-200 group-hover:scale-105">
+              <.icon name="hero-chart-bar-square" class="h-5 w-5" />
+            </span>
+            <span>GastoRadar</span>
+            <span class="badge badge-neutral badge-sm font-normal hidden sm:inline-flex">
+              Elixir + Phoenix
+            </span>
+          </a>
+          <div class="flex items-center gap-2">
+            <.theme_toggle />
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    <main class="px-4 py-8 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-6xl space-y-6">
-        {render_slot(@inner_block)}
-      </div>
-    </main>
+      <main class="px-4 py-8 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-6xl space-y-6">
+          {render_slot(@inner_block)}
+        </div>
+      </main>
+    </div>
 
     <.flash_group flash={@flash} />
     """
