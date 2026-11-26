@@ -227,10 +227,14 @@ defmodule GastoRadarWeb.GastoLive.Index do
             class="flex flex-wrap items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3 shadow-xs"
           >
             <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-wider opacity-60 mb-1">
+              <label
+                for="filter-mes"
+                class="block text-[11px] font-semibold uppercase tracking-wider opacity-60 mb-1"
+              >
                 Mes
               </label>
               <input
+                id="filter-mes"
                 type="month"
                 name="mes"
                 value={@mes}
@@ -238,10 +242,17 @@ defmodule GastoRadarWeb.GastoLive.Index do
               />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-wider opacity-60 mb-1">
+              <label
+                for="filter-categoria"
+                class="block text-[11px] font-semibold uppercase tracking-wider opacity-60 mb-1"
+              >
                 Categoría
               </label>
-              <select name="categoria" class="select select-bordered select-sm rounded-xl">
+              <select
+                id="filter-categoria"
+                name="categoria"
+                class="select select-bordered select-sm rounded-xl"
+              >
                 <option value="" selected={@categoria_filtro == ""}>Todas</option>
                 <%= for cat <- Gastos.categorias() do %>
                   <option value={cat} selected={@categoria_filtro == cat}>{cat}</option>

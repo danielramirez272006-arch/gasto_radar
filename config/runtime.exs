@@ -52,7 +52,19 @@ if config_env() == :prod do
     |> String.trim("'")
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
-  ssl_opts = if System.get_env("ECTO_SSL") in ~w(true 1), do: [verify: :verify_none], else: false
+
+  ssl_opts =
+    if System.get_env("ECTO_SSL") in ~w(true 1) do
+      [
+        verify: :verify_peer,
+        cacerts: :public_key.cacerts_get(),
+        customize_hostname_check: [
+          match_fun: :public_key.pkix_verify_hostname_match_fun(:https)
+        ]
+      ]
+    else
+      false
+    end
 
   config :gasto_radar, GastoRadar.Repo,
     ssl: ssl_opts,
