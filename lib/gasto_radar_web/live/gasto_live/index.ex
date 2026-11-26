@@ -209,14 +209,21 @@ defmodule GastoRadarWeb.GastoLive.Index do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div id="top" class="space-y-5">
+      <div id="top" class="relative space-y-5">
+        <%!-- Textura arquitectónica sutil en la zona superior (Land-book / Antimetal) --%>
+        <div class="bg-subtle-grid pointer-events-none absolute -inset-x-6 -top-7 h-56 -z-0"></div>
+
         <%!-- Encabezado y filtros --%>
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between motion-safe:animate-fade-up">
+        <div class="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between motion-safe:animate-fade-up">
           <div>
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+            <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-base-content/10 bg-base-100/80 px-3 py-1 text-[11px] font-medium text-base-content/70 backdrop-blur-sm card-highlight">
+              <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+              <span>Panel mensual · {@mes}</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">
               Control de gastos personales
             </h1>
-            <p class="mt-1 text-sm opacity-70">
+            <p class="mt-1 text-sm text-base-content/60">
               Registra tus gastos diarios, filtra por categoría y visualiza tu resumen mensual.
             </p>
           </div>
@@ -224,7 +231,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
           <form
             id="filter-form"
             phx-change="filter"
-            class="flex flex-wrap items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3 shadow-xs"
+            class="flex flex-wrap items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3 card-highlight"
           >
             <div class="uiverse-field">
               <label
@@ -354,7 +361,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
         <%!-- Row 2: Grid asimétrico (Formulario Quick-Add + Gráfica Donut SVG & Desglose) --%>
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <%!-- Formulario Crear / Editar con píldoras de categoría --%>
-          <div class="lg:col-span-5 rounded-2xl border border-base-content/10 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
+          <div class="lg:col-span-5 rounded-2xl border border-base-content/10 bg-base-100 p-5 sm:p-6 card-highlight motion-safe:animate-fade-up">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/12 text-primary">
@@ -450,7 +457,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
           </div>
 
           <%!-- Gráfica Donut SVG animada + Desglose por categoría --%>
-          <div class="lg:col-span-7 rounded-2xl border border-base-content/10 bg-base-100 p-5 sm:p-6 shadow-xs motion-safe:animate-fade-up">
+          <div class="lg:col-span-7 rounded-2xl border border-base-content/10 bg-base-100 p-5 sm:p-6 card-highlight motion-safe:animate-fade-up">
             <div class="flex items-center justify-between mb-5">
               <div>
                 <h2 class="text-lg font-semibold">Desglose por categoría</h2>
@@ -557,7 +564,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
         <%!-- Row 3: Tabla de gastos --%>
         <div
           id="listado-gastos"
-          class="rounded-xl border border-base-content/[0.08] bg-base-100 p-5 shadow-xs motion-safe:animate-fade-up"
+          class="rounded-xl border border-base-content/[0.08] bg-base-100 p-5 card-highlight motion-safe:animate-fade-up"
         >
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div class="flex items-center gap-2">
