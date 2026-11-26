@@ -1,4 +1,4 @@
-﻿# GastoRadar
+# GastoRadar
 
 Sistema web de **control de gastos personales** construido 100 % con **Elixir y Phoenix LiveView**, como parte del ejercicio *"Sistema pequeño con IA en un stack desconocido, de cero a producción"*.
 
