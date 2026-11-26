@@ -42,17 +42,20 @@ end
 
 if config_env() == :prod do
   database_url =
-    System.get_env("DATABASE_URL") ||
-      raise """
-      environment variable DATABASE_URL is missing.
-      For example: ecto://USER:PASS@HOST/DATABASE
-      """
+    (System.get_env("DATABASE_URL") ||
+       raise("""
+       environment variable DATABASE_URL is missing.
+       For example: ecto://USER:PASS@HOST/DATABASE
+       """))
+    |> String.trim()
+    |> String.trim("\"")
+    |> String.trim("'")
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
-  use_ssl? = System.get_env("ECTO_SSL") in ~w(true 1)
+  ssl_opts = if System.get_env("ECTO_SSL") in ~w(true 1), do: [verify: :verify_none], else: false
 
   config :gasto_radar, GastoRadar.Repo,
-    ssl: use_ssl?,
+    ssl: ssl_opts,
     url: database_url,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
     # For machines with several cores, consider starting multiple pools of `pool_size`
