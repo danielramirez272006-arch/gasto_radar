@@ -138,7 +138,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
             </p>
           </div>
 
-          <form phx-change="filter" class="flex flex-wrap items-center gap-3">
+          <form id="filter-form" phx-change="filter" class="flex flex-wrap items-center gap-3">
             <div>
               <label class="label py-0 text-xs font-medium">Mes</label>
               <input
@@ -205,8 +205,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
                     class="progress progress-primary w-full"
                     value={item.porcentaje}
                     max="100"
-                  >
-                  </progress>
+                  ></progress>
                 </div>
               <% end %>
             </div>
@@ -226,7 +225,13 @@ defmodule GastoRadarWeb.GastoLive.Index do
             <% end %>
           </div>
 
-          <.form for={@form} id="gasto-form" phx-change="validate" phx-submit="save" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <.form
+            for={@form}
+            id="gasto-form"
+            phx-change="validate"
+            phx-submit="save"
+            class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          >
             <div class="sm:col-span-2">
               <.input
                 field={@form[:descripcion]}
