@@ -17,7 +17,7 @@ defmodule GastoRadarWeb.Router do
   scope "/", GastoRadarWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", GastoLive.Index, :index
   end
 
   # Other scopes may use custom stacks.
