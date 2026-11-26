@@ -141,4 +141,62 @@
       stroke-dashoffset: var(--target-offset, 0);
     }
   }
+
+  @keyframes uiverse-shine {
+    0% {
+      left: -100%;
+    }
+    100% {
+      left: 140%;
+    }
+  }
+}
+
+/* Botón submit con destello diagonal (Uiverse MIT) */
+.btn-uiverse-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-uiverse-shine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background-image: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 80%
+  );
+  pointer-events: none;
+}
+
+.btn-uiverse-shine:hover::before {
+  animation: uiverse-shine 0.75s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* Subrayado animado en foco para filtros (Uiverse MIT) */
+.uiverse-field {
+  position: relative;
+}
+
+.uiverse-field::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  transform: scaleX(0);
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.uiverse-field:focus-within::after {
+  transform: scaleX(1);
 }

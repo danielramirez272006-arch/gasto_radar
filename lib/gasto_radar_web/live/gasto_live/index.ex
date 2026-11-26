@@ -226,7 +226,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
             phx-change="filter"
             class="flex flex-wrap items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3 shadow-xs"
           >
-            <div>
+            <div class="uiverse-field">
               <label
                 for="filter-mes"
                 class="block text-[11px] font-semibold uppercase tracking-wider opacity-60 mb-1"
@@ -241,7 +241,7 @@ defmodule GastoRadarWeb.GastoLive.Index do
                 class="input input-bordered input-sm rounded-xl tabular-nums"
               />
             </div>
-            <div>
+            <div class="uiverse-field">
               <label
                 for="filter-categoria"
                 class="block text-[11px] font-semibold uppercase tracking-wider opacity-60 mb-1"
@@ -264,24 +264,28 @@ defmodule GastoRadarWeb.GastoLive.Index do
 
         <%!-- Row 1: Bento KPI Grid --%>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <%!-- Hero Card sobria estilo fintech (sin brillos/gradientes artificiales) --%>
-          <div class="rounded-2xl border border-primary/30 bg-base-100 p-5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-sm motion-safe:animate-fade-up">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium uppercase tracking-wider text-base-content/60">
-                Total del mes
-              </span>
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-base-content/10 bg-base-200 px-2.5 py-0.5 text-[11px] font-medium text-base-content/80">
-                <span class="inline-grid *:[grid-area:1/1]">
-                  <span class="status status-primary animate-ping"></span>
-                  <span class="status status-primary"></span>
-                </span>
-                En vivo
-              </span>
+          <%!-- Hero Card con borde sutil en hover (Uiverse MIT adaptado a Obsidian + Blue) --%>
+          <div class="group relative rounded-2xl p-[1px] transition-all duration-300 ease-out hover:-translate-y-0.5 motion-safe:animate-fade-up">
+            <div class="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/40 via-sky-400/25 to-base-content/15 opacity-60 transition-opacity duration-300 group-hover:opacity-100">
             </div>
-            <p class="mt-3 text-3xl font-bold tracking-tight tabular-nums text-primary">
-              {format_money(@resumen.total)}
-            </p>
-            <p class="mt-1 text-xs text-base-content/50 tabular-nums">Periodo {@mes}</p>
+            <div class="relative h-full rounded-[15px] bg-base-100 p-5 shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium uppercase tracking-wider text-base-content/60">
+                  Total del mes
+                </span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-base-content/10 bg-base-200 px-2.5 py-0.5 text-[11px] font-medium text-base-content/80">
+                  <span class="inline-grid *:[grid-area:1/1]">
+                    <span class="status status-primary animate-ping"></span>
+                    <span class="status status-primary"></span>
+                  </span>
+                  En vivo
+                </span>
+              </div>
+              <p class="mt-3 text-3xl font-bold tracking-tight tabular-nums text-primary">
+                {format_money(@resumen.total)}
+              </p>
+              <p class="mt-1 text-xs text-base-content/50 tabular-nums">Periodo {@mes}</p>
+            </div>
           </div>
 
           <div
@@ -433,11 +437,11 @@ defmodule GastoRadarWeb.GastoLive.Index do
                 <button
                   type="submit"
                   phx-disable-with="Guardando..."
-                  class="btn btn-primary w-full rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98]"
+                  class="btn btn-primary btn-uiverse-shine group w-full rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98]"
                 >
                   <.icon
                     name={if @editing_gasto, do: "hero-check", else: "hero-plus"}
-                    class="h-4 w-4"
+                    class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                   />
                   {if @editing_gasto, do: "Guardar cambios", else: "Agregar gasto"}
                 </button>
