@@ -1,1 +1,0 @@
-﻿// Componente UI reutilizable: Badge

@@ -1,1 +1,0 @@
-﻿# Serializacion JSON para gastos

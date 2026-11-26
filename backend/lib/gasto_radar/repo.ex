@@ -1,1 +1,0 @@
-﻿# Repositorio Ecto principal
